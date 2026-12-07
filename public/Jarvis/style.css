@@ -28,3 +28,16 @@ button,input,select{font:inherit}
 .quick-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:18px 0}.quick-actions button{display:flex;gap:8px;align-items:center;background:#0b192a;border:1px solid #1b3552;color:var(--cyan);border-radius:10px;padding:10px 14px;cursor:pointer}.quick-actions button:hover{border-color:var(--cyan);transform:translateY(-1px)}.quick-actions span{color:#c6d9eb;font-size:12px}
 footer{text-align:center;color:#617b95;font:10px "Space Mono";padding:5px}footer span{color:var(--cyan)}
 @media(max-width:600px){.app-shell{width:min(100% - 20px,1000px);padding-top:12px}.toolbar{flex-wrap:wrap}.toolbar-title{width:100%}.chat-log{height:300px}.message{max-width:95%}.input-area{gap:7px;padding:10px}.send-button{padding:0 12px}.input-hint{font-size:9px;gap:8px}.hero{padding-top:12px}.orb-wrap{transform:scale(.85);margin-bottom:0}}
+
+/* MRBAZZ_JARVIS_VOICE_V2 */
+.mic-button{flex:0 0 50px;min-height:50px;transition:transform .18s,box-shadow .18s;touch-action:manipulation}
+.mic-button:active{transform:scale(.95)}.mic-button:disabled{opacity:.5;cursor:not-allowed}
+.mic-button.listening{animation:micGlow 1.2s ease-in-out infinite alternate}
+@keyframes micGlow{from{box-shadow:0 0 6px #ff5e80aa}to{box-shadow:0 0 28px #ff5e80dd}}
+.mic-button.processing{border-color:#ffc26c;color:#ffc26c}
+.voice-tip{color:#9ab6cc;font-size:12px;text-align:center;line-height:1.6;padding:12px 14px;border:1px solid #1b3552;border-radius:12px;background:#0a1828;margin-top:15px}
+.input-hint{line-height:1.5;flex-wrap:wrap}.input-hint [role=status]{color:#b7d3e8}
+.message a{color:#67dfff;text-decoration:underline;text-underline-offset:3px}
+.mic-button:focus-visible,.send-button:focus-visible,select:focus-visible,.quiet-button:focus-visible{outline:2px solid #42d9ff;outline-offset:3px}
+@media(max-width:600px){.toolbar{gap:8px}.toolbar select{max-width:140px}.input-hint{flex-direction:column}.mic-button{flex-basis:48px}.voice-tip{margin-top:10px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.mic-button.listening,.orb-ring{animation:none}}

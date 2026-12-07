@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050b16">
   <title>J.A.R.V.I.S — Advanced Assistant</title>
   <link rel="shortcut icon" href="avatar.png" type="image/x-icon">
-  <link rel="stylesheet" href="jarvis-advanced-20261126.css">
+  <link rel="stylesheet" href="jarvis-command-center-v3.css?v=3">
 </head>
 <body>
   <main class="app-shell">
@@ -22,7 +22,7 @@
       </div>
       <p class="eyebrow">VOICE • CHAT • SMART COMMANDS</p>
       <h1>Good to see you.</h1>
-      <p class="subtitle">I'm JARVIS. Ask me something or give me a command.</p>
+      <p class="subtitle">I'm JARVIS. Speak or type in English, Hindi or Gujarati.</p>
     </section>
 
     <section class="workspace" aria-label="Assistant chat">
@@ -34,19 +34,29 @@
           <option value="hi-IN">Hindi</option>
           <option value="gu-IN">Gujarati</option>
         </select>
+        <button id="voice-toggle" class="quiet-button" type="button" aria-pressed="true">🔊 Voice on</button>
         <button id="clear-chat" class="quiet-button" type="button">Clear chat</button>
       </div>
       <div id="chat-log" class="chat-log" aria-live="polite">
-        <article class="message assistant"><span class="message-tag">JARVIS</span><p>Systems ready. Try “What time is it?”, “Open YouTube”, “Search for space news”, or ask me to calculate something.</p></article>
+        <article class="message assistant"><span class="message-tag">JARVIS</span><p>Systems ready. Try “Open YouTube and search Naruto episode 1”, “Set a timer for 2 minutes”, “Add note buy milk”, or explore the Command Library below.</p></article>
       </div>
       <div class="input-area">
         <button id="mic-button" class="mic-button" type="button" aria-label="Start voice input" title="Click and speak a command"><span>🎙</span></button>
         <input id="message-input" type="text" autocomplete="off" placeholder="Type a message or command..." aria-label="Type a message">
         <button id="send-button" class="send-button" type="button">Send <span>➤</span></button>
       </div>
-      <div class="input-hint"><span id="listening-state">Enter to send · Click microphone and speak a command</span><span>Browser-based assistant</span></div>
+      <div class="input-hint"><span id="listening-state" role="status">Tap mic to speak · Enter to send</span><span id="mic-support">Voice works best on Chrome/Edge over HTTPS</span></div>
     </section>
 
+    <div class="voice-tip" id="voice-tip">🎙️ Microphone: tap once to start, allow permission, then speak. Hindi / Gujarati speech support depends on your browser and device.</div>
+
+    <section class="command-center" id="command-center" aria-label="Jarvis command library">
+      <div class="library-heading"><div><p class="eyebrow">COMMAND CENTER / V3</p><h2>Command Library</h2><p>Choose an example or type your own instruction. Notes, tasks and timers stay in this browser.</p></div><span id="command-count" class="count-pill"></span></div>
+      <div class="library-tools"><input id="command-filter" type="search" placeholder="Search commands, e.g. YouTube, notes, Hindi" aria-label="Search Jarvis commands"><button id="show-all-commands" type="button">All categories</button></div>
+      <div id="command-categories" class="category-pills" aria-label="Command categories"></div>
+      <div id="command-library" class="command-grid"></div>
+      <p class="library-note">⚠ YouTube video autoplay and control of other tabs depend on browser restrictions. Jarvis searches for the requested episode; you choose a playable, officially available video. Voice support varies by device and browser.</p>
+    </section>
     <section class="quick-actions" aria-label="Quick commands">
       <button type="button" data-command="What time is it?">⌚ <span>Time</span></button>
       <button type="button" data-command="What is today's date?">📅 <span>Date</span></button>
@@ -57,6 +67,6 @@
     </section>
     <footer>J.A.R.V.I.S <span>•</span> Your browser-based personal assistant</footer>
   </main>
-  <script src="jarvis-advanced-20261126.js"></script>
+  <script src="jarvis-command-center-v3.js?v=3"></script>
 </body>
 </html>

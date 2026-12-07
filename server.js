@@ -285,7 +285,9 @@ function createServer(options = {}) {
       "X-Content-Type-Options": "nosniff", // Prevent MIME-type sniffing.
       "X-Frame-Options": "SAMEORIGIN", // Prevent other websites from embedding this site in a frame.
       "Referrer-Policy": "strict-origin-when-cross-origin", // Avoid leaking full paths to unrelated origins.
-      "Permissions-Policy": "camera=(), microphone=(), geolocation=()" // Disable browser capabilities these static sites do not need.
+      "Permissions-Policy": /^\/Jarvis(?:\/|$)/i.test(pathname)
+          ? "camera=(), microphone=(self), geolocation=()"
+          : "camera=(), microphone=(), geolocation=()" // Disable browser capabilities these static sites do not need.
     });
 
     // HEAD requests return the same headers as GET but intentionally omit the response body.
