@@ -219,6 +219,13 @@ function startGame() {
   setMessage("Game started!", "Hit green and gold. Avoid red.");
   render();
   moveTarget();
+
+  // Show the playing area automatically when the game starts.
+  els.arena.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
   lastTick = performance.now();
   clock = setInterval(tick, 50);
 }
