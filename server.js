@@ -266,9 +266,16 @@ function createServer(options = {}) {
     // Determine the MIME type from the final file extension, with a safe binary fallback.
     const contentType = MIME_TYPES[path.extname(filePath).toLowerCase()] ?? "application/octet-stream";
     // HTML is revalidated so recent edits appear immediately; static assets may be cached briefly.
-    const cacheControl = contentType.startsWith("text/html")
-      ? "no-cache"
-      : "public, max-age=3600";
+    // Always revalidate game CSS and JavaScript to deliver new updates.
+    const isGameAsset =
+      /^\/GAME\//i.test(pathname) &&
+      (contentType.startsWith("text/css") ||
+       contentType.includes("javascript"));
+
+    const cacheControl =
+      contentType.startsWith("text/html") || isGameAsset
+        ? "no-cache"
+        : "public, max-age=3600";
 
     // Set browser security and caching headers before sending the file body.
     response.writeHead(200, {
