@@ -68,6 +68,18 @@ function loadEnvironmentFile() {
 loadEnvironmentFile();
 
 // Map short, memorable project URLs to the original mirrored website entry pages.
+const CLEAN_PAGE_ROUTES = Object.freeze({
+  "/maniyamanav": "/portfolio.html",
+  "/maniyamanav/jarvis": "/Jarvis/index.html",
+  "/maniyamanav/games": "/GAME/index.html",
+  "/maniyamanav/guess": "/GAME/Guess the Number/Guess the Number.html",
+  "/maniyamanav/memory": "/GAME/Memory Match Game/Memory Match Game.html",
+  "/maniyamanav/click-rush": "/GAME/Click the Button Game/Click the Button Game.html",
+  "/maniyamanav/snake": "/GAME/sneke game/sneke.html",
+  "/maniyamanav/rps": "/GAME/Rock, Paper, Scissors/Rock, Paper, Scissors.html",
+  "/maniyamanav/weather": "/Weather/index.html",
+  "/maniyamanav/tiffinbox": "/TiffinBox/index.html"
+});
 const PROJECT_ROUTES = Object.freeze({
   "/food": "/food/demo.phpjabbers.com/service-templates/restaurant-booking-system/index.html", // Restaurant booking project.
   "/gaming": "/GAMING/themeearth.com/tf/php/blackhawak/index04b9.html", // Gaming website project.
@@ -221,6 +233,9 @@ function createServer(options = {}) {
 
     // Normalize the route key so /food and /food/ both open the same project destination.
     const routeKey = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
+    const cleanPagePath = Object.hasOwn(CLEAN_PAGE_ROUTES, routeKey)
+      ? CLEAN_PAGE_ROUTES[routeKey]
+      : null;
     // Redirect clean project routes directly to their real entry pages, avoiding an intermediate loading page.
     if (Object.hasOwn(projectRoutes, routeKey)) {
       response.writeHead(302, {
@@ -232,7 +247,7 @@ function createServer(options = {}) {
     }
 
     // Resolve the requested path relative to the public root; the leading dot keeps it inside that root.
-    const requestedPath = path.resolve(publicDir, `.${pathname}`);
+    const requestedPath = path.resolve(publicDir, `.${cleanPagePath || pathname}`);
     // Calculate the relative path to verify that the resolved file remains inside the public directory.
     const relativePath = path.relative(publicDir, requestedPath);
     // Reject paths that escape the public directory, including traversal attempts using encoded dot segments.
@@ -265,6 +280,29 @@ function createServer(options = {}) {
 
     // Determine the MIME type from the final file extension, with a safe binary fallback.
     const contentType = MIME_TYPES[path.extname(filePath).toLowerCase()] ?? "application/octet-stream";
+
+    // Keep clean URLs in the address bar while loading relative assets
+    // from the original project directory.
+    let cleanHtml = null;
+    if (cleanPagePath && contentType.startsWith("text/html")) {
+      try {
+        const originalHtml = await fs.readFile(filePath, "utf8");
+        const parent = path.posix.dirname(cleanPagePath);
+        const baseHref = encodeURI(parent === "/" ? "/" : parent + "/");
+
+        if (!/<head\b[^>]*>/i.test(originalHtml)) {
+          return sendText(response, 500, "Unable to load project page");
+        }
+
+        cleanHtml = originalHtml.replace(
+          /<head\b[^>]*>/i,
+          match => `${match}<base href="${baseHref}">`
+        );
+      } catch (error) {
+        console.error("Unable to load clean project route:", error);
+        return sendText(response, 500, "Unable to load project page");
+      }
+    }
     // HTML is revalidated so recent edits appear immediately; static assets may be cached briefly.
     // Always revalidate game CSS and JavaScript to deliver new updates.
     const isGameAsset =
@@ -280,12 +318,12 @@ function createServer(options = {}) {
     // Set browser security and caching headers before sending the file body.
     response.writeHead(200, {
       "Content-Type": contentType, // Tell the browser how to interpret the response body.
-      "Content-Length": fileStats.size, // Provide the exact file size for efficient transfer handling.
+      "Content-Length": cleanHtml === null ? fileStats.size : Buffer.byteLength(cleanHtml, "utf8"), // Provide the exact file size for efficient transfer handling.
       "Cache-Control": cacheControl, // Apply suitable caching behavior for documents and assets.
       "X-Content-Type-Options": "nosniff", // Prevent MIME-type sniffing.
       "X-Frame-Options": "SAMEORIGIN", // Prevent other websites from embedding this site in a frame.
       "Referrer-Policy": "strict-origin-when-cross-origin", // Avoid leaking full paths to unrelated origins.
-      "Permissions-Policy": /^\/Jarvis(?:\/|$)/i.test(pathname)
+      "Permissions-Policy": (/^\/Jarvis(?:\/|$)/i.test(pathname) || routeKey === "/maniyamanav/jarvis")
           ? "camera=(), microphone=(self), geolocation=()"
           : "camera=(), microphone=(), geolocation=()" // Disable browser capabilities these static sites do not need.
     });
@@ -293,6 +331,11 @@ function createServer(options = {}) {
     // HEAD requests return the same headers as GET but intentionally omit the response body.
     if (request.method === "HEAD") {
       return response.end(); // Complete the header-only response.
+    }
+
+    // Clean entry pages are returned directly, without a redirect.
+    if (cleanHtml !== null) {
+      return response.end(cleanHtml);
     }
 
     // Stream the file to the browser to avoid loading large images and scripts entirely into RAM.
