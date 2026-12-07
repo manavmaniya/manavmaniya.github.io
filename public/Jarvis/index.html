@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050b16">
+  <title>J.A.R.V.I.S — Advanced Assistant</title>
+  <link rel="shortcut icon" href="avatar.png" type="image/x-icon">
+  <link rel="stylesheet" href="jarvis-advanced-20261126.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">J</span><div><strong>J.A.R.V.I.S</strong><small>PERSONAL AI ASSISTANT</small></div></div>
+      <div class="system-status"><span class="pulse"></span><span id="system-status">SYSTEM ONLINE</span></div>
+    </header>
+
+    <section class="hero">
+      <div class="orb-wrap">
+        <div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div>
+        <div class="orb"><img src="giphy.gif" alt="JARVIS animated assistant" onerror="this.style.display='none'"><span class="orb-fallback">J</span></div>
+      </div>
+      <p class="eyebrow">VOICE • CHAT • SMART COMMANDS</p>
+      <h1>Good to see you.</h1>
+      <p class="subtitle">I'm JARVIS. Ask me something or give me a command.</p>
+    </section>
+
+    <section class="workspace" aria-label="Assistant chat">
+      <div class="toolbar">
+        <span class="toolbar-title">ASSISTANT CONSOLE</span>
+        <label class="language-label" for="language">VOICE</label>
+        <select id="language" aria-label="Assistant voice language">
+          <option value="en-US">English</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="gu-IN">Gujarati</option>
+        </select>
+        <button id="clear-chat" class="quiet-button" type="button">Clear chat</button>
+      </div>
+      <div id="chat-log" class="chat-log" aria-live="polite">
+        <article class="message assistant"><span class="message-tag">JARVIS</span><p>Systems ready. Try “What time is it?”, “Open YouTube”, “Search for space news”, or ask me to calculate something.</p></article>
+      </div>
+      <div class="input-area">
+        <button id="mic-button" class="mic-button" type="button" aria-label="Start voice input" title="Click and speak a command"><span>🎙</span></button>
+        <input id="message-input" type="text" autocomplete="off" placeholder="Type a message or command..." aria-label="Type a message">
+        <button id="send-button" class="send-button" type="button">Send <span>➤</span></button>
+      </div>
+      <div class="input-hint"><span id="listening-state">Enter to send · Click microphone and speak a command</span><span>Browser-based assistant</span></div>
+    </section>
+
+    <section class="quick-actions" aria-label="Quick commands">
+      <button type="button" data-command="What time is it?">⌚ <span>Time</span></button>
+      <button type="button" data-command="What is today's date?">📅 <span>Date</span></button>
+      <button type="button" data-command="Open YouTube">▶ <span>YouTube</span></button>
+      <button type="button" data-command="Open Google">⌕ <span>Google</span></button>
+      <button type="button" data-command="Tell me a joke">✦ <span>Joke</span></button>
+      <button type="button" data-command="Help">? <span>Help</span></button>
+    </section>
+    <footer>J.A.R.V.I.S <span>•</span> Your browser-based personal assistant</footer>
+  </main>
+  <script src="jarvis-advanced-20261126.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "website-project-hub",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A secure, documented Node.js static website hub for four mirrored website projects.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node start-all.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "start:hub": "node server.js"
+  },
+  "keywords": [
+    "nodejs",
+    "static-server",
+    "website-hub"
+  ],
+  "license": "UNLICENSED",
+  "dependencies": {
+    "website-project-hub": "file:"
+  }
+}

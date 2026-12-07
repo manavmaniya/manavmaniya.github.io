@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC Full Power Test Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#080d18;color:#eaf2ff;
+ font-family:Arial,sans-serif;padding:25px;
+}
+.container{max-width:1100px;margin:auto}
+header{text-align:center;margin:20px 0 30px}
+header h1{color:#00e5ff;font-size:30px}
+header p{color:#93a4bd;margin-top:10px}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:15px;margin:20px 0;
+}
+.card{
+ background:#121e31;border:1px solid #243650;
+ border-radius:14px;padding:20px;
+}
+.card h3{color:#00e5ff;margin-bottom:14px}
+.value{font-size:26px;font-weight:bold;color:#00ffad}
+.small{font-size:13px;color:#9aacc4;margin-top:8px}
+.section{margin-top:22px}
+.section h2{margin-bottom:15px}
+button{
+ border:0;padding:11px 16px;border-radius:7px;
+ background:#00d9ef;color:#00131a;font-weight:bold;
+ cursor:pointer;margin:5px 3px;
+}
+button:hover{opacity:.85}
+.stop{background:#ff465d;color:white}
+.secondary{background:#263c57;color:white}
+.test{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;
+ margin:12px 0;padding:16px;
+ background:#0b1526;border-radius:10px;
+}
+.test p{color:#a9bad0;font-size:13px;margin-top:6px}
+.timer{
+ font-size:42px;font-weight:bold;
+ text-align:center;color:#00ffad;margin:20px;
+}
+.progress{
+ height:12px;background:#27364c;
+ border-radius:20px;overflow:hidden;margin:15px 0;
+}
+#bar{height:100%;width:0%;background:#00ffad}
+input,textarea{
+ width:100%;padding:12px;background:#0a1424;
+ border:1px solid #344a68;color:white;
+ border-radius:7px;margin-top:10px;
+}
+textarea{height:90px;resize:vertical}
+label{display:block;margin:12px 0;color:#c6d4e7}
+.status{color:#00ffad;font-size:13px}
+.warning{
+ border-left:4px solid #ffbb44;
+ background:#302713;padding:15px;
+ border-radius:7px;color:#ffe0a1;
+ line-height:1.6;
+}
+a{color:#00e5ff}
+footer{text-align:center;color:#73849e;margin:30px 0}
+@media(max-width:600px){
+ body{padding:12px}
+ header h1{font-size:23px}
+ .timer{font-size:34px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>⚡ PC FULL POWER TESTER</h1>
+<p>Hardware Performance & Stability Dashboard</p>
+</header>
+
+<div class="warning">
+<b>⚠ Safety Notice</b><br>
+This dashboard does not directly stress your CPU, GPU or RAM.
+It manages your test session and provides monitoring information.
+Actual hardware testing is performed by trusted external software.
+Never run all stress tests simultaneously.
+</div>
+
+<div class="grid">
+ <div class="card">
+  <h3>Processor</h3>
+  <div class="value">Ryzen 5 5500*</div>
+  <div class="small">6 Cores / 12 Threads*</div>
+ </div>
+ <div class="card">
+  <h3>Installed RAM</h3>
+  <div class="value">8 GB*</div>
+  <div class="small">Configured system information</div>
+ </div>
+ <div class="card">
+  <h3>Graphics</h3>
+  <div class="value">AMD Radeon*</div>
+  <div class="small">Exact GPU model not verified</div>
+ </div>
+ <div class="card">
+  <h3>Browser CPU Threads</h3>
+  <div class="value" id="threads">Checking...</div>
+  <div class="small">Logical processors reported to browser</div>
+ </div>
+</div>
+
+<div class="card section">
+<h2>Live Browser Information</h2>
+<p id="browserInfo" class="small">Checking browser information...</p>
+<p class="small">Browser RAM estimate, when supported:
+<span id="browserRam">Unavailable</span></p>
+<p class="small">This is not actual Windows hardware monitoring.</p>
+</div>
+
+<div class="card section">
+<h2>Test Session Timer</h2>
+<div class="timer" id="timer">10:00</div>
+<div class="progress"><div id="bar"></div></div>
+<p class="small" id="timerStatus" style="text-align:center">
+Ready for testing
+</p>
+<div style="text-align:center;margin-top:15px">
+<button onclick="startTimer()">START</button>
+<button class="secondary" onclick="pauseTimer()">PAUSE</button>
+<button class="stop" onclick="resetTimer()">RESET</button>
+</div>
+</div>
+
+<div class="section">
+<h2>Hardware Testing Modules</h2>
+
+<div class="card">
+
+<div class="test">
+<div>
+<h3>1. CPU Stress Test</h3>
+<p>Recommended initial duration: 10 minutes</p>
+<p>Use OCCT CPU test with default settings.</p>
+</div>
+<button onclick="selectTest('CPU',600)">
+SELECT CPU
+</button>
+</div>
+
+<div class="test">
+<div>
+<h3>2. RAM Stability Test</h3>
+<p>Recommended duration: 10 minutes</p>
+<p>Use a conservative memory allocation.</p>
+</div>
+<button onclick="selectTest('RAM',600)">
+SELECT RAM
+</button>
+</div>
+
+<div class="test">
+<div>
+<h3>3. GPU Stress Test</h3>
+<p>Recommended initial duration: 5 minutes</p>
+<p>Use OCCT 3D test with default settings.</p>
+</div>
+<button onclick="selectTest('GPU',300)">
+SELECT GPU
+</button>
+</div>
+
+<div class="test">
+<div>
+<h3>4. Storage Benchmark</h3>
+<p>Use one default CrystalDiskMark pass.</p>
+<p>Avoid repeated write tests on a nearly full drive.</p>
+</div>
+<button onclick="selectTest('DISK',300)">
+SELECT DISK
+</button>
+</div>
+
+</div>
+</div>
+
+<div class="card section">
+<h2>Testing Checklist</h2>
+
+<label><input type="checkbox"> Laptop/PC connected to stable power</label>
+<label><input type="checkbox"> Cooling vents are clean and unobstructed</label>
+<label><input type="checkbox"> Background applications closed</label>
+<label><input type="checkbox"> CPU temperature checked</label>
+<label><input type="checkbox"> GPU temperature checked</label>
+<label><input type="checkbox"> CPU test completed</label>
+<label><input type="checkbox"> RAM test completed</label>
+<label><input type="checkbox"> GPU test completed</label>
+<label><input type="checkbox"> Storage test completed</label>
+<label><input type="checkbox"> No errors or unexpected shutdowns</label>
+</div>
+
+<div class="card section">
+<h2>Official Testing Software</h2>
+
+<div class="test">
+<div><b>OCCT Personal</b><p>CPU / RAM / GPU testing</p></div>
+<button onclick="openSoftware('https://www.ocbase.com/download-personal')">
+DOWNLOAD
+</button>
+</div>
+
+<div class="test">
+<div><b>AMD Adrenalin</b><p>AMD graphics monitoring</p></div>
+<button onclick="openSoftware('https://www.amd.com/en/products/software/adrenalin.html')">
+DOWNLOAD
+</button>
+</div>
+
+<div class="test">
+<div><b>CrystalDiskMark</b><p>SSD / HDD benchmark</p></div>
+<button onclick="openSoftware('https://crystalmark.info/en/software/crystaldiskmark/')">
+DOWNLOAD
+</button>
+</div>
+</div>
+
+<div class="card section">
+<h2>Test Results</h2>
+<textarea id="notes" placeholder="Enter your CPU, RAM, GPU and disk test results here..."></textarea>
+<button onclick="saveResults()">SAVE RESULTS</button>
+<button class="secondary" onclick="downloadResults()">DOWNLOAD REPORT</button>
+<p class="small" id="saveStatus"></p>
+</div>
+
+<footer>
+PC FULL POWER TESTER | Safe Testing Dashboard
+</footer>
+
+</div>
+
+<script>
+let seconds = 600;
+let totalSeconds = 600;
+let interval = null;
+let selected = "CPU";
+
+document.getElementById("threads").textContent =
+ navigator.hardwareConcurrency || "Unavailable";
+
+document.getElementById("browserRam").textContent =
+ navigator.deviceMemory
+ ? navigator.deviceMemory + " GB (approximate)"
+ : "Unavailable";
+
+document.getElementById("browserInfo").textContent =
+ navigator.userAgent;
+
+function updateTimer(){
+ let min = Math.floor(seconds / 60);
+ let sec = seconds % 60;
+
+ document.getElementById("timer").textContent =
+ String(min).padStart(2,"0") + ":" +
+ String(sec).padStart(2,"0");
+
+ let percent = totalSeconds
+ ? ((totalSeconds-seconds)/totalSeconds)*100 : 0;
+
+ document.getElementById("bar").style.width =
+ percent + "%";
+}
+
+function selectTest(name,duration){
+ pauseTimer();
+ selected = name;
+ seconds = duration;
+ totalSeconds = duration;
+ updateTimer();
+
+ document.getElementById("timerStatus").textContent =
+ name + " test selected. Start the actual test in OCCT or its relevant application.";
+}
+
+function startTimer(){
+ if(interval) return;
+
+ document.getElementById("timerStatus").textContent =
+ selected + " test timer running";
+
+ interval = setInterval(()=>{
+  if(seconds > 0){
+   seconds--;
+   updateTimer();
+  }else{
+   pauseTimer();
+   document.getElementById("timerStatus").textContent =
+    selected + " timer completed. Check the test results.";
+   alert(selected + " test timer completed!");
+  }
+ },1000);
+}
+
+function pauseTimer(){
+ clearInterval(interval);
+ interval = null;
+}
+
+function resetTimer(){
+ pauseTimer();
+ seconds = totalSeconds;
+ updateTimer();
+ document.getElementById("timerStatus").textContent =
+ "Timer reset";
+}
+
+function openSoftware(url){
+ window.open(url,"_blank","noopener");
+}
+
+function saveResults(){
+ let data = document.getElementById("notes").value;
+ try{
+  localStorage.setItem("pcTestResults",data);
+  document.getElementById("saveStatus").textContent =
+   "Results saved in this browser.";
+ }catch(e){
+  document.getElementById("saveStatus").textContent =
+   "Browser storage unavailable. Download your report instead.";
+ }
+}
+
+function downloadResults(){
+ let data = document.getElementById("notes").value;
+
+ let report =
+ "PC FULL POWER TEST REPORT\n" +
+ "Date: " + new Date().toLocaleString() + "\n\n" +
+ "Configured RAM: 8 GB\n" +
+ "Configured CPU: Ryzen 5 5500 (unverified)\n" +
+ "Configured GPU: AMD Radeon (unverified)\n\n" +
+ "TEST RESULTS:\n" + data;
+
+ let blob = new Blob([report],{type:"text/plain"});
+ let url = URL.createObjectURL(blob);
+
+ let a = document.createElement("a");
+ a.href = url;
+ a.download = "PC-Test-Report.txt";
+ a.click();
+
+ URL.revokeObjectURL(url);
+}
+
+try{
+ let old = localStorage.getItem("pcTestResults");
+ if(old) document.getElementById("notes").value = old;
+}catch(e){}
+</script>
+</body>
+</html>

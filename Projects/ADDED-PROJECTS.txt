@@ -1,0 +1,5 @@
+ADDED PROJECTS
+1. Projects/VYRO - VYRO video tool source (node_modules/work excluded; run npm install in this folder before starting).
+2. Projects/LaptopProcess/laptop.html - laptop process project page.
+
+These are added as separate projects. Existing main project files were preserved.

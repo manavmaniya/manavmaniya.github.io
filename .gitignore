@@ -1,0 +1,27 @@
+# Ignore installed dependencies if they are added later.
+node_modules/
+# Ignore local environment configuration files.
+.env
+.env.*
+!.env.example
+# Ignore operating-system and editor metadata.
+.DS_Store
+Thumbs.db
+.vscode/
+# Ignore debug logs created by npm or Node.js.
+npm-debug.log*
+*.log
+
+# Private credentials
+*.pem
+*.key
+*.pfx
+
+# VYRO generated videos
+Projects/VYRO/work/
+
+# TiffinBox uploaded files
+Projects/TiffinBox/backend/uploads/
+
+# Generated builds
+dist/

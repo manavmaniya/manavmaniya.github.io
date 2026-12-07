@@ -1,0 +1,81 @@
+/* Universal selector - Sabhi elements ke liye basic margin, padding aur box sizing ko set karte hain */
+* {
+    margin: 0;           /* Sabhi elements ka margin 0 set karte hain */
+    padding: 0;          /* Sabhi elements ka padding 0 set karte hain */
+    box-sizing: border-box; /* Box model ko border-box set karte hain taaki padding aur borders width/height ko affect na karein */
+  }
+  
+  /* Body ka design */
+  body {
+    font-family: "Arial", sans-serif; /* Font family ko Arial ya sans-serif set karte hain */
+    background-color: #f4f7fb;       /* Body ka background color light greyish-blue set karte hain */
+    display: flex;                    /* Flexbox layout ko use kar rahe hain */
+    justify-content: center;          /* Flex items ko horizontally center kar rahe hain */
+    align-items: center;              /* Flex items ko vertically center kar rahe hain */
+    height: 100vh;                    /* Body ka height 100% viewport height set karte hain */
+    padding: 20px;                    /* Body ke andar 20px ka padding set karte hain */
+  }
+  
+  /* Game container ke liye styling */
+  .game-container {
+    text-align: center;               /* Text ko center-align kar rahe hain */
+    background-color: #fff;           /* Background ko white set kar rahe hain */
+    border-radius: 15px;              /* Container ke corners ko round kar rahe hain */
+    padding: 30px;                    /* Container ke andar 30px ka padding set kar rahe hain */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); /* Container ke aas-paas shadow add kar rahe hain */
+    width: 100%;                      /* Container ki width 100% set kar rahe hain */
+    max-width: 600px;                 /* Container ka max-width 600px set kar rahe hain */
+  }
+  
+  /* Heading ka design */
+  h1 {
+    font-size: 2.5em;                 /* Heading ka font size 2.5x set kar rahe hain */
+    color: #4caf50;                   /* Heading ka color green set kar rahe hain */
+  }
+  
+  /* Info section ka margin */
+  .info {
+    margin-bottom: 30px;              /* Info section ka neeche 30px ka margin set kar rahe hain */
+  }
+  
+  /* Start button ka design */
+  #startBtn {
+    background-color: #ff4081;        /* Start button ka background color pink set kar rahe hain */
+    color: white;                     /* Text ka color white set kar rahe hain */
+    padding: 15px 25px;               /* Button ke andar 15px vertical aur 25px horizontal padding set kar rahe hain */
+    font-size: 1.2em;                 /* Font size ko 1.2x set kar rahe hain */
+    border: none;                     /* Button ka border hata rahe hain */
+    border-radius: 8px;               /* Button ke corners ko rounded bana rahe hain */
+    cursor: pointer;                  /* Mouse pointer ko clickable bana rahe hain */
+    transition: background-color 0.3s ease; /* Button ka background color smoothly change ho, 0.3s duration me */
+  }
+  
+  /* Start button hover effect */
+  #startBtn:hover {
+    background-color: #f50057;        /* Jab button pe hover ho, color ko dark pink set kar rahe hain */
+  }
+  
+  /* Target button ke design ko define kar rahe hain */
+  .target-btn {
+    display: none;                    /* Target button ko initially hidden kar rahe hain */
+    position: absolute;               /* Absolute position set kar rahe hain taaki button screen pe kahi bhi dikh sake */
+    background-color: #4caf50;        /* Button ka background color green set kar rahe hain */
+    color: white;                     /* Button ka text color white set kar rahe hain */
+    padding: 20px 30px;               /* Button ke andar 20px vertical aur 30px horizontal padding set kar rahe hain */
+    font-size: 1.5em;                 /* Font size ko 1.5x set kar rahe hain */
+    border: none;                     /* Button ka border hata rahe hain */
+    border-radius: 8px;               /* Button ke corners ko rounded bana rahe hain */
+    cursor: pointer;                  /* Mouse pointer ko clickable bana rahe hain */
+    transition: transform 0.3s ease;   /* Button pe hover hone par transform effect smoothly 0.3 seconds me chalega */
+  }
+  
+  /* Target button hover effect */
+  .target-btn:hover {
+    transform: scale(1.1);            /* Button ko hover par thoda bada kar denge (1.1x scale) */
+  }
+  
+  /* Jab button pe focus ho (jaise keyboard se tab press karke focus ho), to outline ko hata rahe hain */
+  button:focus {
+    outline: none;                    /* Focus outline ko none set kar rahe hain */
+  }
+  

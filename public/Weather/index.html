@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Declare the text encoding used by this page. -->
+    <meta charset="UTF-8">
+    <!-- Make the interface responsive on phones, tablets, and desktops. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Set a descriptive browser tab title. -->
+    <title>Weather App | Project Hub</title>
+    <!-- Load the local weather application stylesheet. -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Keep the search form and weather results inside the main landmark. -->
+    <main>
+        <!-- Submit the city to the local Node.js weather API. -->
+        <form id="weather-form" class="row" role="search">
+            <!-- Give the city input an accessible label. -->
+            <label class="visually-hidden" for="search">Search by city name</label>
+            <!-- Accept the city name entered by the visitor. -->
+            <input type="search" id="search" name="city" placeholder="Search by city name" autocomplete="off" required>
+            <!-- Submit the selected city. -->
+            <button type="submit">Search</button>
+        </form>
+        <!-- Announce weather changes to assistive technology. -->
+        <section class="row weather-panel" id="weather" aria-live="polite" aria-label="Weather results">
+            <!-- Show guidance before the first city search. -->
+            <p>Search for a city to see its current weather.</p>
+        </section>
+        <!-- Explain that weather requests are routed through Node.js. -->
+        <p class="api-note">Weather estimates powered by Open-Meteo. No API key required.</p>
+    </main>
+    <!-- Load application behavior after the page controls have been parsed. -->
+    <script src="index.js" defer></script>
+</body>
+</html>

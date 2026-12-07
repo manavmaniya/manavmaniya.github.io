@@ -1,0 +1,112 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f0f4f8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  padding: 20px;
+  color: #333;
+}
+
+.game-container {
+  background-color: #ffffff;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  transition: all 0.3s ease-in-out;
+}
+
+h1 {
+  font-size: 2em;
+  margin-bottom: 20px;
+  color: #4caf50;
+}
+
+p {
+  font-size: 1.2em;
+  margin: 10px 0;
+  color: #444;
+}
+
+input[type="number"] {
+  padding: 12px;
+  font-size: 16px;
+  width: 80px;
+  text-align: center;
+  margin-bottom: 20px;
+  border: 2px solid #4caf50;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+input[type="number"]:focus {
+  border-color: #45a049;
+}
+
+button {
+  padding: 12px 25px;
+  font-size: 16px;
+  cursor: pointer;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  transition: background-color 0.3s ease;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+button:hover {
+  background-color: #45a049;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+button:active {
+  background-color: #388e3c;
+}
+
+#message {
+  font-weight: bold;
+  font-size: 1.3em;
+  margin-top: 20px;
+  transition: color 0.3s ease;
+}
+
+#attempts {
+  font-size: 1.1em;
+  color: #777;
+  margin-top: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 500px) {
+  .game-container {
+    padding: 30px;
+  }
+
+  h1 {
+    font-size: 1.8em;
+  }
+
+  p {
+    font-size: 1em;
+  }
+
+  input[type="number"] {
+    width: 60px;
+  }
+
+  button {
+    padding: 10px 20px;
+  }
+}

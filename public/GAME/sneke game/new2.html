@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snake Game with Dynamic Apple Glow</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #000; /* Black background */
+      }
+
+      canvas {
+        border: 5px solid #fff;
+        background-color: rgba(0, 0, 0, 0.6); /* Transparent black background */
+        box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      #playButton,
+      #resetButton,
+      #pauseResumeButton {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #ff9900;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        font-size: 18px;
+        cursor: pointer;
+        border-radius: 5px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      #playButton {
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      #resetButton {
+        display: none; /* Hidden initially */
+        bottom: 80px;
+      }
+
+      #pauseResumeButton {
+        bottom: 20px;
+      }
+
+      #playButton:hover,
+      #resetButton:hover,
+      #pauseResumeButton:hover {
+        background-color: #ff7f00;
+      }
+
+      #score,
+      #highscore,
+      #level {
+        position: absolute;
+        font-size: 24px;
+        font-family: "Arial", sans-serif;
+        color: #fff;
+        font-weight: bold;
+      }
+
+      #score {
+        top: 10px;
+        left: 20px; /* Score in top-left corner */
+      }
+
+      #highscore {
+        top: 10px;
+        right: 20px; /* High score in top-right corner */
+      }
+
+      #level {
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      #gameOverMessage,
+      #congratsMessage {
+        display: none; /* Hide initially */
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 32px;
+        font-family: "Arial", sans-serif;
+        color: #ff0000; /* Red color for Game Over */
+        font-weight: bold;
+        text-align: center;
+      }
+
+      #congratsMessage {
+        color: #00ff00; /* Green color for Congratulations */
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <button id="playButton">Play</button>
+    <button id="resetButton">Restart Game</button>
+    <button id="pauseResumeButton" style="display: none">Pause</button>
+    <div id="score">Score: 0</div>
+    <div id="highscore">High Score: 0</div>
+    <div id="level">Level: 1</div>
+    <div id="gameOverMessage">Game Over<br />Score: 0<br />High Score: 0</div>
+    <div id="congratsMessage">Congratulations!<br />Level Up!</div>
+
+    <script>
+      var canvas = document.getElementById("game");
+      var context = canvas.getContext("2d");
+
+      var grid = 20; // Size of each block
+      var speed = 10; // Speed of game
+      var count = 0;
+      var score = 0;
+      var highScore = 0;
+      var level = 1; // Level variable
+      var glowEffect = false;
+      var gameOver = false; // Track game state
+      var glowIntensity = 0; // Glow intensity control for animation
+      var glowDirection = 1; // Control glow increase/decrease
+      var gameLoopId; // Variable to store game loop ID
+      var directionChanged = false; // Variable to track direction change
+      var isPaused = false; // Track game pause state
+      var isGameStarted = false; // Track if game has started
+
+      // Set canvas size based on window dimensions
+      canvas.width = Math.floor(window.innerWidth / grid) * grid;
+      canvas.height = Math.floor(window.innerHeight / grid) * grid;
+
+      var snake = {
+        x: 160,
+        y: 160,
+        dx: grid,
+        dy: 0,
+        cells: [],
+        maxCells: 4,
+        color: "green",
+      };
+
+      var apple = {
+        x: getRandomInt(0, canvas.width / grid) * grid,
+        y: getRandomInt(0, canvas.height / grid) * grid,
+      };
+
+      // Function to generate random integer
+      function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min)) + min;
+      }
+
+      // Reset game state
+      function resetGame() {
+        updateHighScore();
+
+        snake.x = 160;
+        snake.y = 160;
+        snake.cells = [];
+        snake.maxCells = 4;
+        snake.dx = grid;
+        snake.dy = 0;
+        score = 0;
+        level = 1;
+        glowEffect = false;
+        glowIntensity = 0;
+        gameOver = false;
+        document.getElementById("gameOverMessage").style.display = "none"; // Hide game over message
+        document.getElementById("congratsMessage").style.display = "none"; // Hide congratulations message
+        apple.x = getRandomInt(0, canvas.width / grid) * grid;
+        apple.y = getRandomInt(0, canvas.height / grid) * grid;
+
+        document.getElementById("score").innerText = "Score: " + score;
+        document.getElementById("level").innerText = "Level: " + level;
+        document.getElementById("resetButton").style.display = "none"; // Hide reset button initially
+        document.getElementById("pauseResumeButton").style.display = "none"; // Hide pause button when restarting
+
+        cancelAnimationFrame(gameLoopId);
+        gameLoopId = requestAnimationFrame(loop);
+      }
+
+      // Toggle pause and resume functionality
+      function togglePause() {
+        if (isPaused) {
+          // Resume the game
+          gameLoopId = requestAnimationFrame(loop);
+          document.getElementById("pauseResumeButton").innerText = "Pause";
+          isPaused = false;
+        } else {
+          // Pause the game
+          cancelAnimationFrame(gameLoopId);
+          document.getElementById("pauseResumeButton").innerText = "Resume";
+          isPaused = true;
+        }
+      }
+
+      // Update score and level display
+      function updateScoreAndLevel() {
+        document.getElementById("score").innerText = "Score: " + score;
+        document.getElementById("level").innerText = "Level: " + level;
+      }
+
+      // Update high score only when the game is over
+      function updateHighScore() {
+        if (score > highScore) {
+          highScore = score;
+        }
+        document.getElementById("highscore").innerText =
+          "High Score: " + highScore;
+      }
+
+      function loop() {
+        if (gameOver) {
+          document.getElementById("resetButton").style.display = "block"; // Show reset button when game is over
+          document.getElementById("pauseResumeButton").style.display = "none"; // Hide pause button when game is over
+          document.getElementById("gameOverMessage").innerHTML =
+            "Game Over<br>Score: " + score + "<br>High Score: " + highScore;
+          document.getElementById("gameOverMessage").style.display = "block"; // Show game over message
+          return; // Stop the loop when game over
+        }
+        if (isPaused) return; // Stop loop if the game is paused
+
+        gameLoopId = requestAnimationFrame(loop);
+
+        if (++count < speed) return;
+
+        count = 0;
+        context.clearRect(0, 0, canvas.width, canvas.height);
+
+        directionChanged = false;
+
+        // Move snake
+        snake.x += snake.dx;
+        snake.y += snake.dy;
+
+        // Handle snake teleportation
+        if (snake.x < 0) snake.x = canvas.width - grid;
+        else if (snake.x >= canvas.width) snake.x = 0;
+
+        if (snake.y < 0) snake.y = canvas.height - grid;
+        else if (snake.y >= canvas.height) snake.y = 0;
+
+        snake.cells.unshift({ x: snake.x, y: snake.y });
+
+        if (snake.cells.length > snake.maxCells) snake.cells.pop();
+
+        // Check for apple collision
+        if (snake.x === apple.x && snake.y === apple.y) {
+          score++;
+          glowEffect = true; // Enable glow effect
+          glowIntensity = 0; // Reset glow intensity
+          if (score >= 10 * level) {
+            level++;
+            document.getElementById("congratsMessage").style.display = "block"; // Show congratulatory message
+            setTimeout(() => {
+              document.getElementById("congratsMessage").style.display = "none"; // Hide after a delay
+            }, 1500);
+          }
+          snake.maxCells++;
+          apple.x = getRandomInt(0, canvas.width / grid) * grid;
+          apple.y = getRandomInt(0, canvas.height / grid) * grid;
+        }
+
+        // Check for self-collision
+        for (var i = 1; i < snake.cells.length; i++) {
+          if (snake.cells[i].x === snake.x && snake.cells[i].y === snake.y) {
+            gameOver = true; // Game over if the snake collides with itself
+          }
+        }
+
+        // Draw the apple
+        context.fillStyle = "red"; // Apple color
+        context.fillRect(apple.x, apple.y, grid - 1, grid - 1);
+
+        // Draw the snake
+        snake.cells.forEach(function (cell, index) {
+          context.fillStyle = "green"; // Set snake color to green for all cells
+          // Apply glow effect only to the head
+          if (index === 0 && glowEffect) {
+            context.shadowBlur = 40; // Apply glow effect to the head only
+            context.shadowColor = "rgba(0, 255, 0, 0.7)"; // Bright green shadow for glow effect
+            glowIntensity += glowDirection * 0.5; // Increase glow intensity
+            if (glowIntensity >= 1 || glowIntensity <= 0) {
+              glowDirection *= -1; // Reverse glow direction
+            }
+          } else {
+            context.shadowBlur = 0; // No glow for the rest of the body
+            context.shadowColor = "transparent"; // No shadow for the rest of the body
+          }
+          context.fillRect(cell.x, cell.y, grid - 1, grid - 1); // Draw each part of the snake
+        });
+
+        updateScoreAndLevel(); // Update score and level
+      }
+
+      // Handle key presses for direction changes
+      document.addEventListener("keydown", function (e) {
+        if (gameOver) return; // Ignore input if game is over
+        if (directionChanged) return; // Ignore if direction has already changed this frame
+
+        if (e.which === 37 && snake.dx === 0) {
+          // Left arrow key
+          snake.dx = -grid;
+          snake.dy = 0;
+          directionChanged = true; // Mark direction as changed
+        } else if (e.which === 38 && snake.dy === 0) {
+          // Up arrow key
+          snake.dy = -grid;
+          snake.dx = 0;
+          directionChanged = true; // Mark direction as changed
+        } else if (e.which === 39 && snake.dx === 0) {
+          // Right arrow key
+          snake.dx = grid;
+          snake.dy = 0;
+          directionChanged = true; // Mark direction as changed
+        } else if (e.which === 40 && snake.dy === 0) {
+          // Down arrow key
+          snake.dy = grid;
+          snake.dx = 0;
+          directionChanged = true; // Mark direction as changed
+        }
+      });
+
+      // Event listeners for button clicks
+      document
+        .getElementById("playButton")
+        .addEventListener("click", function () {
+          isGameStarted = true; // Mark game as started
+          resetGame(); // Start or reset the game
+          document.getElementById("playButton").style.display = "none"; // Hide play button
+          document.getElementById("pauseResumeButton").style.display = "block"; // Show pause/resume button
+        });
+
+      document
+        .getElementById("resetButton")
+        .addEventListener("click", resetGame); // Restart the game
+      document
+        .getElementById("pauseResumeButton")
+        .addEventListener("click", togglePause); // Toggle pause
+
+      window.addEventListener("resize", function () {
+        canvas.width = Math.floor(window.innerWidth / grid) * grid; // Resize canvas
+        canvas.height = Math.floor(window.innerHeight / grid) * grid; // Resize canvas
+        resetGame(); // Reset game on resize
+      });
+    </script>
+  </body>
+</html>
