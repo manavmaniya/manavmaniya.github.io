@@ -220,10 +220,12 @@ function startGame() {
   render();
   moveTarget();
 
-  // Show the playing area automatically when the game starts.
-  els.arena.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
+  // Jump directly to the game arena on phones and desktops.
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const position = els.arena.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, Math.max(0, position - 12));
+    }, 60);
   });
 
   lastTick = performance.now();
