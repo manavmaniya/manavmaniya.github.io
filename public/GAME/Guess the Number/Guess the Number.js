@@ -1,48 +1,16 @@
-// Get references to elements
-const userGuessInput = document.getElementById("userGuess");
-const submitGuessButton = document.getElementById("submitGuess");
-const messageElement = document.getElementById("message");
-const attemptsElement = document.getElementById("attempts");
-
-// Variables for the game
-let randomNumber = Math.floor(Math.random() * 100) + 1; // Random number between 1 and 100
-let attempts = 0;
-
-// Function to handle user input and check the guess
-function checkGuess() {
-  const userGuess = parseInt(userGuessInput.value);
-
-  if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
-    messageElement.textContent =
-      "Please enter a valid number between 1 and 100.";
-    messageElement.style.color = "red";
-    return;
-  }
-
-  attempts++;
-
-  if (userGuess === randomNumber) {
-    messageElement.textContent = `Congratulations! You guessed the number in ${attempts} attempts.`;
-    messageElement.style.color = "green";
-    resetGame();
-  } else if (userGuess < randomNumber) {
-    messageElement.textContent = "Too low! Try again.";
-    messageElement.style.color = "orange";
-  } else {
-    messageElement.textContent = "Too high! Try again.";
-    messageElement.style.color = "orange";
-  }
-
-  attemptsElement.textContent = `Attempts: ${attempts}`;
-}
-
-// Function to reset the game
-function resetGame() {
-  randomNumber = Math.floor(Math.random() * 100) + 1;
-  attempts = 0;
-  attemptsElement.textContent = `Attempts: 0`;
-  userGuessInput.value = "";
-}
-
-// Event listener for the button
-submitGuessButton.addEventListener("click", checkGuess);
+(() => {
+  const $ = id => document.getElementById(id);
+  const modes = {easy:{max:50,tries:10,label:'EASY'},normal:{max:100,tries:7,label:'CLASSIC'},hard:{max:200,tries:7,label:'EXPERT'}};
+  let secret=0,used=0,low=1,high=100,playing=false,round=0,muted=false,audio=null;
+  const mode=()=>modes[$('difficulty').value];
+  const bestKey=()=>`mrbazz-number-best-${$('difficulty').value}`;
+  const beep=(freq=530)=>{if(muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.075,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.15);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.17);}catch(_){}};
+  const best=()=>{try{return Number(localStorage.getItem(bestKey())||0)}catch(_){return 0}};
+  const saveBest=n=>{try{localStorage.setItem(bestKey(),String(n))}catch(_){}};
+  const message=(text,type='')=>{$('message').textContent=text;$('message').className='message '+type};
+  const stats=()=>{$('attempts').textContent=used;$('remaining').textContent=Math.max(0,mode().tries-used);$('best').textContent=best()||'—';$('rangeLow').textContent=low;$('rangeHigh').textContent=high;$('rangeFill').style.width=Math.max(4,100*(high-low+1)/mode().max)+'%';$('range').innerHTML=`Possible range: <b>${low}</b> to <b>${high}</b>`};
+  const finish=won=>{playing=false;$('userGuess').disabled=true;$('submitGuess').disabled=true;$('resetButton').disabled=false;$('startButton').disabled=true;$('difficulty').disabled=false;const orb=$('orbSymbol').parentElement;orb.classList.remove('success','fail');orb.classList.add(won?'success':'fail');$('orbSymbol').textContent=won?'✓':secret;orb.classList.remove('pop');void orb.offsetWidth;orb.classList.add('pop');if(won){if(!best()||used<best())saveBest(used);message(`Amazing! You cracked ${secret} in ${used} guesses. ${used===1?'Legendary first try!':'Try to beat your record!'}`,'good');beep(850);}else{message(`Out of attempts! The secret number was ${secret}. Give it another go.`,'bad');beep(210)}stats()};
+  function prepare(){const m=mode();round++;secret=1+Math.floor(Math.random()*m.max);used=0;low=1;high=m.max;playing=true;$('difficulty').disabled=true;$('startButton').disabled=true;$('resetButton').disabled=false;$('userGuess').disabled=false;$('submitGuess').disabled=false;$('userGuess').min=1;$('userGuess').max=m.max;$('userGuess').value='';$('history').replaceChildren();$('orbSymbol').textContent='?';$('orbSymbol').parentElement.className='orb-ring';$('modeLabel').textContent=m.label+' MODE';message('Ready! Enter your first guess to begin.');stats();$('userGuess').focus({preventScroll:true});$('userGuess').scrollIntoView({block:'center',behavior:'smooth'});}
+  function guess(e){e.preventDefault();if(!playing)return;const n=Number($('userGuess').value);if(!Number.isInteger(n)||n<1||n>mode().max){message(`Enter a whole number between 1 and ${mode().max}.`,'bad');return}if(n<low||n>high){message(`You already narrowed the range to ${low}–${high}. Try inside it!`,'bad');return}used++;const chip=document.createElement('span');chip.textContent=`${n} ${n===secret?'✓':n<secret?'↑':'↓'}`;chip.className=n<secret?'low':n>secret?'high':'';$('history').prepend(chip);$('userGuess').value='';if(n===secret){finish(true);return}if(n<secret){low=Math.max(low,n+1);message(`Too low! The number is higher than ${n}.`)}else{high=Math.min(high,n-1);message(`Too high! The number is lower than ${n}.`)}beep(n<secret?580:370);stats();if(used>=mode().tries)finish(false);else $('userGuess').focus({preventScroll:true});}
+  $('guessForm').addEventListener('submit',guess);$('startButton').addEventListener('click',prepare);$('resetButton').addEventListener('click',prepare);$('difficulty').addEventListener('change',()=>{low=1;high=mode().max;used=0;$('modeLabel').textContent=mode().label+' MODE';stats()});$('soundButton').addEventListener('click',()=>{muted=!muted;$('soundButton').textContent=muted?'♫ Sound Off':'♫ Sound On';$('soundButton').setAttribute('aria-pressed',String(!muted))});stats();
+})();

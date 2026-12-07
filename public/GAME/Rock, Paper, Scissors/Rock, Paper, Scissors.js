@@ -1,69 +1,15 @@
-// Variables for tracking scores
-let playerScore = 0;
-let computerScore = 0;
-
-// Function to get computer's choice
-function getComputerChoice() {
-  const choices = ["rock", "paper", "scissors"];
-  const randomIndex = Math.floor(Math.random() * 3);
-  return choices[randomIndex];
-}
-
-// Function to determine the winner
-function determineWinner(playerChoice, computerChoice) {
-  if (playerChoice === computerChoice) {
-    return "It's a tie!";
-  }
-
-  if (
-    (playerChoice === "rock" && computerChoice === "scissors") ||
-    (playerChoice === "scissors" && computerChoice === "paper") ||
-    (playerChoice === "paper" && computerChoice === "rock")
-  ) {
-    playerScore++;
-    return "You win!";
-  } else {
-    computerScore++;
-    return "Computer wins!";
-  }
-}
-
-// Function to update the UI with results
-function updateUI(playerChoice, computerChoice, result) {
-  const resultElement = document.getElementById("result");
-  const playerScoreElement = document.getElementById("playerScore");
-  const computerScoreElement = document.getElementById("computerScore");
-
-  resultElement.textContent = `You chose ${playerChoice}. Computer chose ${computerChoice}. ${result}`;
-  playerScoreElement.textContent = playerScore;
-  computerScoreElement.textContent = computerScore;
-}
-
-// Event listeners for player choices
-document.getElementById("rock").addEventListener("click", () => {
-  const playerChoice = "rock";
-  const computerChoice = getComputerChoice();
-  const result = determineWinner(playerChoice, computerChoice);
-  updateUI(playerChoice, computerChoice, result);
-});
-
-document.getElementById("paper").addEventListener("click", () => {
-  const playerChoice = "paper";
-  const computerChoice = getComputerChoice();
-  const result = determineWinner(playerChoice, computerChoice);
-  updateUI(playerChoice, computerChoice, result);
-});
-
-document.getElementById("scissors").addEventListener("click", () => {
-  const playerChoice = "scissors";
-  const computerChoice = getComputerChoice();
-  const result = determineWinner(playerChoice, computerChoice);
-  updateUI(playerChoice, computerChoice, result);
-});
-
-// Reset button functionality
-document.getElementById("resetButton").addEventListener("click", () => {
-  playerScore = 0;
-  computerScore = 0;
-  updateUI("", "", "Game reset. Choose your weapon!");
-});
+(() => {
+ const $=id=>document.getElementById(id),opts=['rock','paper','scissors'],emoji={rock:'✊',paper:'✋',scissors:'✌️'},label={rock:'Rock',paper:'Paper',scissors:'Scissors'};
+ let you=0,cpu=0,draw=0,active=false,busy=false,round=0,muted=false,audio=null,timeout=0;
+ const buttons=[...document.querySelectorAll('.choice')];
+ const lifetime=()=>{try{return Number(localStorage.getItem('mrbazz-rps-wins')||0)}catch(_){return 0}};
+ const saveWin=()=>{try{localStorage.setItem('mrbazz-rps-wins',String(lifetime()+1))}catch(_){}};
+ function beep(freq){if(muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.23)}catch(_){}}
+ function stats(){$('playerScore').textContent=you;$('computerScore').textContent=cpu;$('draws').textContent=draw;$('roundLabel').textContent=`ROUND ${round+1} · FIRST TO 5`;$('record').textContent=`Lifetime wins: ${lifetime()}`}
+ function message(s,kind=''){$('result').textContent=s;$('result').className='message '+kind}
+ function choices(enabled){buttons.forEach(b=>b.disabled=!enabled)}
+ function newMatch(){clearTimeout(timeout);you=cpu=draw=round=0;active=true;busy=false;choices(true);$('startButton').disabled=true;$('playerArt').textContent='✊';$('computerArt').textContent='❔';$('playerChoice').textContent='Ready';$('computerChoice').textContent='Waiting...';stats();message('Ready! Pick your first move to start the match.');$('choices').scrollIntoView({behavior:'smooth',block:'center'})}
+ function end(won){active=false;busy=false;choices(false);$('startButton').disabled=false;const title=won?'🏆 YOU ARE THE CHAMPION!':'💥 COMPUTER TAKES THE CROWN';message(title+(won?' Great strategy!':' Time for a rematch!'),won?'good':'bad');if(won)saveWin();stats();beep(won?960:215)}
+ function play(ch){if(!active||busy)return;busy=true;choices(false);$('playerArt').textContent=emoji[ch];$('playerChoice').textContent=label[ch];$('computerArt').textContent='🎲';$('computerChoice').textContent='Choosing...';const enemy=opts[Math.floor(Math.random()*3)];$('playerArt').classList.remove('bounce');void $('playerArt').offsetWidth;$('playerArt').classList.add('bounce');beep(480);timeout=setTimeout(()=>{if(!active)return;$('computerArt').textContent=emoji[enemy];$('computerChoice').textContent=label[enemy];$('computerArt').classList.remove('bounce');void $('computerArt').offsetWidth;$('computerArt').classList.add('bounce');round++;if(ch===enemy){draw++;message('🤝 Draw! Great minds think alike.')}else if((ch==='rock'&&enemy==='scissors')||(ch==='paper'&&enemy==='rock')||(ch==='scissors'&&enemy==='paper')){you++;message('⚡ You win this round!','good');beep(760)}else{cpu++;message('💥 Computer wins this round!','bad');beep(280)}stats();if(you>=5||cpu>=5){end(you>=5)}else{busy=false;choices(true)}},420)}
+ buttons.forEach(b=>b.addEventListener('click',()=>play(b.dataset.choice)));$('startButton').addEventListener('click',newMatch);$('resetButton').addEventListener('click',newMatch);$('soundButton').addEventListener('click',()=>{muted=!muted;$('soundButton').textContent=muted?'♫ Sound Off':'♫ Sound On';$('soundButton').setAttribute('aria-pressed',String(!muted))});stats();
+})();

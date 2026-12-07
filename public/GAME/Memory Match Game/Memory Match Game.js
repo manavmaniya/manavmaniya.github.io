@@ -1,138 +1,20 @@
-const board = document.getElementById("board");
-const movesElement = document.getElementById("moves");
-const messageElement = document.getElementById("message");
-const resetButton = document.getElementById("resetButton");
-
-let cards = [];
-let flippedCards = [];
-let matchedCards = [];
-let moves = 0;
-
-// Generate the card values (pairs)
-function generateCards() {
-  const values = [
-    "A",
-    "B",
-    "C",
-    "D",
-    "E",
-    "F",
-    "G",
-    "H",
-    "I",    
-    "J",
-    "K",
-    "L",
-    "M",
-    "N",
-    "O",
-    "P",
-    "Q",
-    "R",
-    "S",
-    "T",
-    "U",
-    "V",
-    "W",
-    "X",
-    "Y",
-    "Z", // 26 unique values
-  ];
-
-  const cardValues = [...values, ...values]; // Duplicate for pairs
-  return shuffle(cardValues);
-}
-
-// Shuffle the array (Fisher-Yates algorithm)
-function shuffle(array) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
-}
-
-// Create the game board
-function createBoard() {
-  const cardValues = generateCards();
-  board.innerHTML = "";
-
-  // Ensure the number of cards is a multiple of 10
-  while (cardValues.length % 10 !== 0) {
-    cardValues.pop(); // Remove extra cards to make the number a multiple of 10
-  }
-
-  // Create cards
-  cardValues.forEach((value, index) => {
-    const card = document.createElement("div");
-    card.classList.add("card");
-    card.dataset.index = index;
-    card.dataset.value = value;
-    card.textContent = ""; // Card face is hidden initially
-    card.addEventListener("click", flipCard);
-    board.appendChild(card);
-    cards.push(card);
-  });
-}
-
-// Handle card flip
-function flipCard(event) {
-  const card = event.target;
-
-  if (
-    flippedCards.length < 2 &&
-    !card.classList.contains("flipped") &&
-    !card.classList.contains("matched")
-  ) {
-    card.classList.add("flipped");
-    card.textContent = card.dataset.value;
-    flippedCards.push(card);
-
-    // If two cards are flipped, check for match
-    if (flippedCards.length === 2) {
-      checkForMatch();
-    }
-  }
-}
-
-// Check if the flipped cards match
-function checkForMatch() {
-  const [card1, card2] = flippedCards;
-
-  if (card1.dataset.value === card2.dataset.value) {
-    card1.classList.add("matched");
-    card2.classList.add("matched");
-    matchedCards.push(card1, card2);
-    if (matchedCards.length === cards.length) {
-      messageElement.textContent = "You win! All pairs matched!";
-    }
-  } else {
-    setTimeout(() => {
-      card1.classList.remove("flipped");
-      card2.classList.remove("flipped");
-      card1.textContent = "";
-      card2.textContent = "";
-    }, 1000);
-  }
-
-  flippedCards = [];
-  moves++;
-  movesElement.textContent = moves;
-}
-
-// Reset the game
-function resetGame() {
-  cards = [];
-  flippedCards = [];
-  matchedCards = [];
-  moves = 0;
-  movesElement.textContent = moves;
-  messageElement.textContent = "";
-  createBoard();
-}
-
-// Event listener for reset button
-resetButton.addEventListener("click", resetGame);
-
-// Start a new game when the page loads
-createBoard();
+(() => {
+  const $=id=>document.getElementById(id);const modes={easy:6,normal:8,hard:12};
+  const glyphs=['🚀','🪐','🌙','⭐','👾','💎','🌈','🛸','🧿','⚡','🦄','☄️'];
+  let cards=[],first=null,second=null,locked=false,matches=0,moves=0,started=false,ready=false,elapsed=0,clock=0,begin=0,pending=0,generation=0,muted=false,audio=null;
+  const mode=()=> $('difficulty').value;const pairs=()=>modes[mode()];
+  function sound(freq=580){if(muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.065,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.13);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.15)}catch(_){}}
+  const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  const key=()=>`mrbazz-memory-${mode()}`;const best=()=>{try{return JSON.parse(localStorage.getItem(key())||'null')}catch(_){return null}};
+  const message=(s,good=false)=>{$('message').textContent=s;$('message').className='message'+(good?' good':'')};
+  function update(){ $('moves').textContent=moves;$('pairs').textContent=`${matches}/${pairs()}`;$('timer').textContent=fmt(elapsed);const b=best();$('bestRecord').textContent=b?`Best: ${fmt(b.time)} · ${b.moves} moves`:'Best: —';$('levelLabel').textContent=`${mode().toUpperCase()} · ${pairs()} PAIRS`}
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  function stopClock(){clearInterval(clock);clock=0}
+  function cover(title,text,button){$('coverTitle').textContent=title;$('coverText').textContent=text;$('coverStart').textContent=button;$('cover').classList.remove('hidden')}
+  function setup(){generation++;clearTimeout(pending);stopClock();elapsed=0;moves=0;matches=0;first=null;second=null;locked=false;started=false;ready=false;cards=[];$('difficulty').disabled=false;$('board').className='board'+(mode()==='hard'?' expert':'');$('board').replaceChildren();const deck=shuffle([...glyphs.slice(0,pairs()),...glyphs.slice(0,pairs())]);deck.forEach((symbol,index)=>{const b=document.createElement('button');b.type='button';b.className='memory-card';b.setAttribute('aria-label',`Hidden card ${index+1}`);b.dataset.symbol=symbol;b.innerHTML=`<span class="memory-card-inner"><span class="face back" aria-hidden="true"></span><span class="face front" aria-hidden="true">${symbol}</span></span>`;b.addEventListener('click',()=>flip(b));$('board').append(b);cards.push(b)});update();cover('Ready to remember?','First card flip starts the timer.','▶ Start Game');message('Find every matching pair to win.');$('startButton').disabled=false;}
+  function arm(){setupBoardIfNeeded();ready=true;$('difficulty').disabled=true;$('cover').classList.add('hidden');$('startButton').disabled=true;message('Your move! Flip the first card to start the timer.');$('boardShell').scrollIntoView({block:'start',behavior:'smooth'});}
+  function setupBoardIfNeeded(){if(!cards.length)setup()}
+  function finish(){ready=false;started=false;stopClock();const b=best();if(!b||elapsed<b.time||(elapsed===b.time&&moves<b.moves)){try{localStorage.setItem(key(),JSON.stringify({time:elapsed,moves}))}catch(_){}}update();message(`Galaxy cleared! ${moves} moves in ${fmt(elapsed)}. ✨`,true);cover('Galaxy cleared! 🎉',`${moves} moves · ${fmt(elapsed)} · Amazing memory!`,'↻ Play Again');$('startButton').disabled=true;sound(950)}
+  function flip(b){if(!ready||locked||b===first||b.classList.contains('matched')||b.classList.contains('flipped'))return;if(!started){started=true;begin=Date.now();clock=setInterval(()=>{elapsed=Math.floor((Date.now()-begin)/1000);update()},250)}b.classList.add('flipped');b.setAttribute('aria-label',`Revealed ${b.dataset.symbol}`);sound(480);if(!first){first=b;return}second=b;locked=true;moves++;update();if(first.dataset.symbol===second.dataset.symbol){first.classList.add('matched');second.classList.add('matched');matches++;first=null;second=null;locked=false;sound(770);update();if(matches===pairs())finish();else message('Perfect match! Keep going.')}else{const a=first,z=second,round=generation;message('Not a match. Remember their positions!');pending=setTimeout(()=>{if(round!==generation)return;a.classList.remove('flipped');z.classList.remove('flipped');a.setAttribute('aria-label','Hidden card');z.setAttribute('aria-label','Hidden card');first=null;second=null;locked=false},800)}}
+  $('coverStart').addEventListener('click',()=>{if(matches===pairs()&&moves>0){setup();arm()}else arm()});$('startButton').addEventListener('click',arm);$('resetButton').addEventListener('click',()=>{setup();arm()});$('difficulty').addEventListener('change',setup);$('soundButton').addEventListener('click',()=>{muted=!muted;$('soundButton').textContent=muted?'♫ Sound Off':'♫ Sound On';$('soundButton').setAttribute('aria-pressed',String(!muted))});setup();
+})();

@@ -9,13 +9,15 @@
 <body>
   <main class="game-shell">
     <section class="game-main">
-      <header class="game-heading"><span class="snake-mark">➰</span><h1>Snake Game</h1></header>
+      <header class="game-heading"><span class="snake-mark">🐍</span><h1>Neon Snake</h1><a class="arcade-back" href="../index.html">← Arcade</a></header>
       <div class="board-frame">
         <canvas id="game" aria-label="Snake game board"></canvas>
         <div class="overlay" id="gameOverlay">
           <div class="overlay-card"><h2 id="overlayTitle">Ready to play?</h2><p id="overlayText">Eat apples, avoid bombs. The snake wraps around the edges.</p><button id="overlayPlay" class="btn play">▶ Play</button></div>
         </div>
       </div>
+      <div class="touch-dpad" aria-label="Mobile snake direction controls"><button type="button" class="up" data-dir="up" aria-label="Up">▲</button><button type="button" class="left" data-dir="left" aria-label="Left">◀</button><div class="dpad-logo" aria-hidden="true">✦</div><button type="button" class="right" data-dir="right" aria-label="Right">▶</button><button type="button" class="down" data-dir="down" aria-label="Down">▼</button></div>
+      <p class="mobile-hint">Swipe on the board or use the arrows to steer.</p>
     </section>
     <aside class="sidebar">
       <div class="stat-card"><div class="stat-label">🏆 SCORE</div><div class="stat-value" id="score">0</div><div class="stat-sub">Best: <span id="highscore">0</span></div></div>
@@ -28,12 +30,12 @@
         <p>🍎 <b>Apple</b> — Eat to grow and score.</p>
         <p>💣 <b>Bomb</b> — Appears after 4 apples. Touch it = Game Over.</p>
         <p>🔴 <b>Danger Circle</b> — Avoid it!</p>
-        <p><b>Controls:</b> Arrow Keys / WASD</p>
+        <p><b>Controls:</b> Arrow Keys / WASD / swipe / mobile arrows</p>
         <p><b>Edges:</b> Wrap around — no wall collision.</p>
         <p><b>Space:</b> Pause</p>
       </div>
     </aside>
   </main>
-  <script src="sneke.js"></script>
+  <script src="sneke.js?v=4"></script>
 </body>
 </html>
