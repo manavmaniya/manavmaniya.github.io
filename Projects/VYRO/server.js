@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
@@ -240,7 +240,25 @@ app.post('/api/export/:job/:clip', protectServer, privateSession, async (req, re
   const out = path.join(exportDir, `${baseName}_${quality}p_${fps}fps.mp4`);
   try {
     // Apply the selected output height while preserving aspect ratio; never crop or stretch.
-    await run(ffmpegPath(), ['-y', '-loglevel', 'error', '-i', input, '-map', '0:v:0', '-map', '0:a?', '-sn', '-vf', `scale=-2:${quality},fps=${fps}`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-c:a', 'aac', '-b:a', '128k', out], res);
+    await run(ffmpegPath(), [
+      '-y',
+      '-loglevel', 'error',
+      '-threads', '1',
+      '-filter_threads', '1',
+      '-i', input,
+      '-map', '0:v:0',
+      '-map', '0:a?',
+      '-sn',
+      '-vf', `scale=-2:${quality}:flags=fast_bilinear,fps=${fps}`,
+      '-c:v', 'libx264',
+      '-preset', 'ultrafast',
+      '-tune', 'zerolatency',
+      '-threads', '1',
+      '-crf', '23',
+      '-c:a', 'aac',
+      '-b:a', '128k',
+      out
+    ], res);
     res.download(out);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
