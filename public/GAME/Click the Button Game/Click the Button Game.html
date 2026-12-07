@@ -1,23 +1,111 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Click the Button Games</title>
-    <link rel="stylesheet" href="Click the Button Game.css" />
-  </head>
-  <body>
-    <div class="game-container">
-      <h1>Click the Button Game</h1>
-      <div class="info">
-        <p>Time Left: <span id="timer">30</span> seconds</p>
-        <p>Score: <span id="score">0</span></p>
-        <button id="startBtn" class="btn">Start Game</button>
-        <p id="message"></p>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1023">
+  <title>Click Rush | MR.bazz Arcade</title>
+  <link rel="stylesheet" href="Click the Button Game.css">
+  <script defer src="Click the Button Game.js"></script>
+</head>
+<body>
+  <main class="game-container">
+    <header class="game-header">
+      <div class="brand">
+        <span class="brand-icon">⚡</span>
+        <span>
+          <small>MR.BAZZ ARCADE</small>
+          <strong>CLICK RUSH</strong>
+        </span>
       </div>
-      <button id="targetBtn" class="target-btn">Click Me!</button>
+      <a class="back-link" href="../index.html">← All Games</a>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="eyebrow">REACTION SPEED CHALLENGE</div>
+        <h1>How fast can you <em>react?</em></h1>
+        <p>Hit green targets, catch golden bonuses and avoid red traps.
+           Build combos and beat your personal best.</p>
+      </div>
+      <div class="trophy">🏆</div>
+    </section>
+
+    <section class="dashboard" aria-label="Game statistics">
+      <div class="stat"><span>TIME LEFT</span><strong id="timer">30.0</strong><small>seconds</small></div>
+      <div class="stat"><span>SCORE</span><strong id="score">0</strong><small>points</small></div>
+      <div class="stat"><span>COMBO</span><strong id="combo">0x</strong><small>streak</small></div>
+      <div class="stat"><span>BEST SCORE</span><strong id="bestScore">0</strong><small>this difficulty</small></div>
+    </section>
+
+    <div class="time-track" aria-hidden="true">
+      <div id="timeBar"></div>
     </div>
 
-    <script src="Click the Button Game.js"></script>
-  </body>
+    <section class="controls" aria-label="Game controls">
+      <label class="difficulty-label" for="difficulty">DIFFICULTY</label>
+      <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+
+      <button id="startBtn" class="primary-btn">▶ Start Game</button>
+      <button id="pauseBtn" class="secondary-btn" disabled>Ⅱ Pause</button>
+      <button id="soundBtn" class="secondary-btn" aria-pressed="true">🔊 Sound On</button>
+    </section>
+
+    <section class="arena-frame">
+      <div class="arena-top">
+        <span><span class="live-dot"></span> TARGET ARENA</span>
+        <span id="levelLabel">MEDIUM MODE</span>
+      </div>
+
+      <div id="arena" class="arena" aria-label="Target playing field">
+        <div class="arena-grid" aria-hidden="true"></div>
+
+        <div id="arenaPlaceholder" class="arena-placeholder">
+          <div class="placeholder-icon">🎯</div>
+          <strong>Ready to test your reflexes?</strong>
+          <p>Select your difficulty and press Start Game.</p>
+        </div>
+
+        <button id="targetBtn" class="target-btn"
+          type="button" aria-label="Hit target" hidden>
+          <span id="targetIcon">✦</span>
+        </button>
+
+        <div id="floatingScore" class="floating-score" aria-hidden="true"></div>
+      </div>
+      <div class="arena-footer">
+        <span>🎯 Green = points</span>
+        <span>⭐ Gold = bonus</span>
+        <span>💀 Red = penalty</span>
+      </div>
+    </section>
+
+    <section class="bottom-panel">
+      <div><strong id="message" role="status" aria-live="polite">Choose a difficulty to begin.</strong>
+        <p id="tip">Tap targets quickly to build your combo.</p>
+      </div>
+      <div class="mini-stats">
+        <span>HITS <b id="hits">0</b></span>
+        <span>ACCURACY <b id="accuracy">100%</b></span>
+      </div>
+    </section>
+
+    <div id="resultOverlay" class="result-overlay" hidden>
+      <div class="result-card" role="dialog" aria-modal="true"
+           aria-labelledby="resultTitle">
+        <div class="result-icon">🏆</div>
+        <div class="eyebrow">RUN COMPLETE</div>
+        <h2 id="resultTitle">Game Over</h2>
+        <p id="resultMessage"></p>
+        <div class="result-number" id="finalScore">0</div>
+        <div class="result-details" id="resultDetails"></div>
+        <button id="playAgainBtn" class="primary-btn">↻ Play Again</button>
+      </div>
+    </div>
+  </main>
+</body>
 </html>
