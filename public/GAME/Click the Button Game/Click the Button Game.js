@@ -22,6 +22,7 @@ const levels = {
 };
 
 let running = false;
+let armed = false;
 let paused = false;
 let score = 0;
 let combo = 0;
@@ -104,9 +105,10 @@ function randomBetween(min, max) {
 }
 
 function moveTarget() {
-  if (!running || paused) return;
+  if ((!running && !armed) || paused) return;
 
-  const roll = Math.random();
+  // First ball is always green and stays still until clicked.
+  const roll = armed ? 0.5 : Math.random();
   currentType = roll < .13 ? "danger" : roll < .29 ? "bonus" : "normal";
   els.target.className = "target-btn";
   if (currentType !== "normal") els.target.classList.add(currentType);
@@ -132,12 +134,16 @@ function moveTarget() {
   els.target.hidden = false;
 
   clearTimeout(mover);
-  mover = setTimeout(() => {
-    if (!running || paused) return;
-    combo = 0;
-    render();
-    moveTarget();
-  }, config().speed);
+
+  // Do not move the first ball before the player taps it.
+  if (!armed) {
+    mover = setTimeout(() => {
+      if (!running || paused) return;
+      combo = 0;
+      render();
+      moveTarget();
+    }, config().speed);
+  }
 }
 
 function showPoints(text, good) {
@@ -152,7 +158,17 @@ function showPoints(text, good) {
 
 function hitTarget(event) {
   event.stopPropagation();
-  if (!running || paused) return;
+  if ((!running && !armed) || paused) return;
+
+  // The first tap starts the clock and also scores a hit.
+  if (armed) {
+    armed = false;
+    running = true;
+    lastTick = performance.now();
+    clock = setInterval(tick, 50);
+    els.pause.disabled = false;
+  }
+
   attempts++;
 
   if (currentType === "danger") {
@@ -202,34 +218,43 @@ function tick() {
 
 function startGame() {
   stopClocks();
-  running = true;
+
+  // Prepare the first ball without starting the timer.
+  running = false;
+  armed = true;
   paused = false;
   score = 0;
   combo = 0;
   hits = 0;
   attempts = 0;
   remaining = config().duration;
+
   els.overlay.hidden = true;
   els.placeholder.hidden = true;
   els.difficulty.disabled = true;
   els.start.disabled = true;
-  els.pause.disabled = false;
+  els.pause.disabled = true;
   els.pause.textContent = "Ⅱ Pause";
-  els.level.textContent = els.difficulty.value.toUpperCase() + " MODE";
-  setMessage("Game started!", "Hit green and gold. Avoid red.");
+  els.level.textContent =
+    els.difficulty.value.toUpperCase() + " MODE";
+
+  setMessage(
+    "Ready! Tap the first green ball to begin.",
+    "The 30-second timer starts on your first hit."
+  );
+
   render();
   moveTarget();
 
-  // Jump directly to the game arena on phones and desktops.
+  // Show the arena immediately on mobile and desktop.
   requestAnimationFrame(() => {
     setTimeout(() => {
-      const position = els.arena.getBoundingClientRect().top + window.scrollY;
+      const position =
+        els.arena.getBoundingClientRect().top + window.scrollY;
+
       window.scrollTo(0, Math.max(0, position - 12));
     }, 60);
   });
-
-  lastTick = performance.now();
-  clock = setInterval(tick, 50);
 }
 
 function pauseGame() {
